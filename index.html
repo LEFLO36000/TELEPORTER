@@ -109,6 +109,9 @@
 
   <script>
     const WORKER_URL = "https://format-guide-access.lefteriktsis.workers.dev";
+    const REPO_OWNER = "LEFLO36000";
+    const REPO_NAME = "Guides";
+
     const input = document.getElementById("code");
     const btn = document.getElementById("btn");
     const err = document.getElementById("err");
@@ -119,11 +122,13 @@
       err.style.display = "none";
       out.style.display = "none";
 
+      const rawCode = input.value.trim();
+
       try {
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code: input.value.trim() }),
+          body: JSON.stringify({ code: rawCode }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -131,7 +136,26 @@
           err.style.display = "block";
           return;
         }
+
         out.innerHTML = marked.parse(data.markdown);
+
+        const currentCode = encodeURIComponent(rawCode);
+        const releasePrefix = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/download/`;
+
+        out.querySelectorAll("a[href]").forEach((link) => {
+          const href = link.getAttribute("href") || "";
+          if (!href.startsWith(releasePrefix)) return;
+
+          const rest = href.slice(releasePrefix.length);
+          const parts = rest.split("/").filter(Boolean);
+          if (parts.length < 2) return;
+
+          const tag = encodeURIComponent(parts[0]);
+          const file = encodeURIComponent(parts.slice(1).join("/"));
+          link.href = `${WORKER_URL}/download?tag=${tag}&file=${file}&code=${currentCode}`;
+          link.removeAttribute("target");
+        });
+
         out.style.display = "block";
       } catch {
         err.textContent = "Connection error with Worker.";
