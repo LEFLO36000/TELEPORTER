@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protected README</title>
+  <title>FORMAT CREDITS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d1117' stroke='%23f85149' stroke-width='4'/%3E%3Cpath d='M44 26a14 14 0 1 0 3 13' fill='none' stroke='%23f85149' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M45 16v11H34' fill='none' stroke='%23f85149' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <style>
     body {
@@ -15,44 +16,94 @@
       color: #c9d1d9;
       line-height: 1.6;
     }
-    .row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .panel {
+      background: #161b22;
+      border: 1.5px solid #30363d;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #30363d;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
     input {
       flex: 1;
-      padding: 10px;
+      padding: 10px 12px;
       border-radius: 6px;
-      border: 1px solid #30363d;
-      background: #161b22;
+      border: 1.5px solid #484f58;
+      background: #0d1117;
       color: #fff;
       font-size: 16px;
     }
     button {
       padding: 10px 18px;
       border-radius: 6px;
-      border: 0;
+      border: 1.5px solid #3fb950;
       background: #238636;
       color: #fff;
       font-size: 16px;
       cursor: pointer;
     }
     button:hover { background: #2ea043; }
-    #err { color: #f85149; margin-bottom: 12px; }
+    #err {
+      display: none;
+      color: #f85149;
+      background: #161b22;
+      border: 1.5px solid #f85149;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
     #out {
       display: none;
       background: #161b22;
       padding: 24px;
       border-radius: 8px;
-      border: 1px solid #30363d;
+      border: 1.5px solid #30363d;
     }
-    pre, code { background: #0d1117; border-radius: 4px; padding: 2px 6px; }
+    #out table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+    #out th, #out td {
+      border: 1px solid #30363d;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    #out blockquote {
+      margin: 14px 0;
+      padding: 8px 14px;
+      border-left: 3px solid #58a6ff;
+      border-top: 1px solid #30363d;
+      border-right: 1px solid #30363d;
+      border-bottom: 1px solid #30363d;
+      background: #0d1117;
+    }
+    pre, code {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
     pre { padding: 12px; overflow-x: auto; }
   </style>
 </head>
 <body>
-  <h2>Είσοδος για προβολή README</h2>
-  <div class="row">
-    <input id="code" type="password" placeholder="Βάλε τον κωδικό..." />
-    <button id="btn">Άνοιγμα</button>
+  <div class="panel">
+    <h2>ENTER PASSWORD TO GET ACCESS</h2>
+    <div class="row">
+      <input id="code" type="password" placeholder="Password..." />
+      <button id="btn">Unlock</button>
+    </div>
   </div>
+
   <div id="err"></div>
   <div id="out"></div>
 
@@ -65,6 +116,7 @@
 
     async function loadReadme() {
       err.textContent = "";
+      err.style.display = "none";
       out.style.display = "none";
 
       try {
@@ -73,18 +125,17 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code: input.value.trim() }),
         });
-
         const data = await res.json();
-
         if (!res.ok) {
-          err.textContent = data.error || "Δεν επιτρέπεται η πρόσβαση.";
+          err.textContent = data.error || "Access denied.";
+          err.style.display = "block";
           return;
         }
-
         out.innerHTML = marked.parse(data.markdown);
         out.style.display = "block";
       } catch {
-        err.textContent = "Σφάλμα σύνδεσης με το Worker.";
+        err.textContent = "Connection error with Worker.";
+        err.style.display = "block";
       }
     }
 
