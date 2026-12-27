@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protected README</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 820px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #0d1117;
+      color: #c9d1d9;
+      line-height: 1.6;
+    }
+    .row { display: flex; gap: 10px; margin-bottom: 16px; }
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #161b22;
+      color: #fff;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: 0;
+      background: #238636;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #2ea043; }
+    #err { color: #f85149; margin-bottom: 12px; }
+    #out {
+      display: none;
+      background: #161b22;
+      padding: 24px;
+      border-radius: 8px;
+      border: 1px solid #30363d;
+    }
+    pre, code { background: #0d1117; border-radius: 4px; padding: 2px 6px; }
+    pre { padding: 12px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h2>Είσοδος για προβολή README</h2>
+  <div class="row">
+    <input id="code" type="password" placeholder="Βάλε τον κωδικό..." />
+    <button id="btn">Άνοιγμα</button>
+  </div>
+  <div id="err"></div>
+  <div id="out"></div>
+
+  <script>
+    const WORKER_URL = "https://format-guide-access.lefteriktsis.workers.dev";
+    const input = document.getElementById("code");
+    const btn = document.getElementById("btn");
+    const err = document.getElementById("err");
+    const out = document.getElementById("out");
+
+    async function loadReadme() {
+      err.textContent = "";
+      out.style.display = "none";
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: input.value.trim() }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          err.textContent = data.error || "Δεν επιτρέπεται η πρόσβαση.";
+          return;
+        }
+
+        out.innerHTML = marked.parse(data.markdown);
+        out.style.display = "block";
+      } catch {
+        err.textContent = "Σφάλμα σύνδεσης με το Worker.";
+      }
+    }
+
+    btn.addEventListener("click", loadReadme);
+    input.addEventListener("keydown", (e) => e.key === "Enter" && loadReadme());
+  </script>
+</body>
+</html>
